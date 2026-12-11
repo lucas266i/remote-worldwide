@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Actualizar ofertas remotas"]
+    workflows: ["Actualizar ofertas remotas", "Ampliar catálogo con Stapply"]
     types: [completed]
 permissions:
   contents: read
