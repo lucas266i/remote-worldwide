@@ -7,7 +7,7 @@ const groups={
 };
 const all=Object.assign({},...Object.values(groups));
 function classify(j,desc=""){const t=n([j.title,...(j.tags||[]),j.category,desc].join(" ")),level=n(j.level),type=Array.isArray(j.type)?j.type.join(", "):j.type||"";let exp="No especificada";
-if(/no (prior |previous )?experience (required|necessary)|sin experiencia|experience is not required/.test(t))exp="Sin experiencia explícita";
+if(/no (prior |previous |work )?experience (is )?(required|necessary|needed)|sin experiencia|experience (is )?not required|no (se )?(requiere|necesita|exige) experiencia|experiencia (previa )?no (requerida|necesaria|indispensable|obligatoria)/.test(t))exp="Sin experiencia explícita";
 else if(/intern|practica|trainee|entry.level|junior|aprendiz/.test(level+" "+n(j.title)))exp="Junior / inicial";
 else if(/senior|director|lead|principal|executive/.test(level+" "+n(j.title)))exp="Senior / avanzado";
 else if(/midweight|mid.level|\bmid\b|intermediate|experienced/.test(level+" "+n(j.title)))exp="Intermedio";
