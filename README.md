@@ -24,3 +24,7 @@ No se ha activado publicidad. GitHub sirve para versionar y publicar una demo no
 
 ## Seguridad
 No se solicitan datos personales ni contraseñas. Los favoritos y tareas son locales. Los enlaces de terceros se abren en una pestaña nueva, y los datos se escapan antes de renderizar.
+
+
+## Buscador avanzado y ampliación
+Filtros de habilidades, idiomas mencionados, experiencia explícita, formación, región, contrato y salario informado. Rankings semanales/mensuales hasta 50 por área y exportación CSV. El catálogo se amplía hasta 8.000 organizaciones distintas con evidencias de empleo remoto cuando hay datos disponibles, sin rellenar con duplicados. Los registros históricos no implican vacantes actuales. Fuentes: [Lynceus](https://huggingface.co/datasets/Lynceus/jobs) y [CloudJobs](https://cloudjobs.io/datasets/companies) (CC BY 4.0); [RocketList](https://rocketlist.ai), [repositorio](https://github.com/rocketlist-ai/startup-jobs) (ODC-By 1.0). Adaptación de nombres, localizaciones y metadatos de descubrimiento; conservar atribución. Jobicy se consulta con su API pública paginada y se enlaza a la fuente.

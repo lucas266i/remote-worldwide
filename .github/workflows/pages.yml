@@ -28,10 +28,11 @@ jobs:
       - name: Preparar archivos públicos
         run: |
           mkdir -p dist
-          cp index.html style.css app.js catalog.js jobs.js about.html privacy.html robots.txt dist/
+          cp index.html style.css app.js taxonomy.js catalog.js catalog-extra.js jobs.js about.html privacy.html robots.txt dist/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
+
