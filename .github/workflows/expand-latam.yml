@@ -1,13 +1,6 @@
 name: Ampliar LATAM español
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/expand-latam.py'
-      - '.github/workflows/expand-latam.yml'
-  schedule:
-    - cron: "45 12 * * 3"
 permissions:
   contents: write
 concurrency:

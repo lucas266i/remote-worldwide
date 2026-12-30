@@ -1,13 +1,6 @@
 name: Ampliar catálogo con Stapply
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "45 12 * * 1"
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/expand-stapply.py'
-      - '.github/workflows/expand-stapply.yml'
 permissions:
   contents: write
 concurrency:

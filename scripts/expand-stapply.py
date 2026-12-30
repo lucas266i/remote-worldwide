@@ -15,7 +15,7 @@ def region(s):
     for reg,pattern in [("Worldwide","worldwide|anywhere|global"),("Colombia","colombia"),("Latinoamérica","latam|latin america|south america|latinoam"),("México","mexico|méxico"),("Brasil","brazil|brasil"),("Argentina","argentina"),("Chile","chile"),("Perú","peru|perú"),("Estados Unidos",r"\busa\b|united states|\bus\b"),("Europa",r"europe|europa|\beu\b"),("Asia Pacific","apac|asia pacific")]:
         if re.search(pattern,s,re.I):return reg
     return "Otra región / consultar"
-target=8000
+target=len(base)+len(extra)+100
 seen={norm(x["name"]) for x in base+extra}
 today=datetime.date.today()
 min_date=(today-datetime.timedelta(days=30)).isoformat()

@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/update-jobs.mjs'
       - 'scripts/expand-catalog.py'
+      - 'scripts/grow-daily.py'
       - '.github/workflows/update-jobs.yml'
       - 'taxonomy.js'
   schedule:
@@ -18,20 +19,29 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install duckdb==1.4.3
       - run: node scripts/update-jobs.mjs
       - run: python scripts/expand-catalog.py
+      - name: Descubrir fuentes y ampliar directorio
+        id: discovery
+        continue-on-error: true
+        run: python scripts/grow-daily.py
       - name: Guardar cambios si existen
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add jobs.js catalog-extra.js
           if ! git diff --cached --quiet; then
-            git commit -m "Actualizar oportunidades remotas"
+            git commit -m "Actualizar ofertas y ampliar directorio diario"
             git push
           fi
 

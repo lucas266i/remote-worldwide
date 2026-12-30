@@ -17,9 +17,9 @@ global_geo=r"(?:\bworldwide\b|\banywhere in the world\b|\bremote anywhere in the
 spanish_req=r"(?:\b(?:fluent|fluency|proficiency|proficient|native|advanced|bilingual|professional working proficiency) (?:in )?(?:english and )?spanish\b|\bspanish (?:fluency|proficiency|speaker|speaking|language skills|required|mandatory|is required|is a plus|preferred)\b|\b(?:english and spanish|spanish and english) (?:required|fluency|bilingual|proficient)\b|\b(?:dominio|fluidez|nivel avanzado|conocimiento|manejo) (?:del |de )?espa[nñ]ol\b|\bespa[nñ]ol (?:nativo|fluido|avanzado|requerido|obligatorio)\b)"
 today=datetime.date.today(); min_date=(today-datetime.timedelta(days=30)).isoformat()
 seen={norm(x["name"]) for x in base+extra}; existing={norm(x["name"]):x for x in extra}
-new=0; target=9000; counts={}; errors=[]; newjobs=[]; candidates={}
+new=0; target=len(base)+len(extra)+100; counts={}; errors=[]; newjobs=[]; candidates={}
 already=sum(1 for x in extra if x.get("latamSpanish"))
-limit=min(1000-already,max(0,target-len(base)-len(extra)))
+limit=100
 def field(cols,k):return "cast("+k+" as varchar) as "+k if k in cols else "NULL as "+k
 fields=["global_id","url","title","company","location","country_iso","posted_at","language","employment_type","experience","education_requirements","skill_requirements","job_category","salary_min","salary_max","salary_currency","salary_period","company_website","description"]
 def query(name):
@@ -96,7 +96,8 @@ for j in sorted(newjobs,key=lambda x:x["date"],reverse=True):
     key=(norm(j["company"]),norm(j["title"]),norm(j["location"]))
     if key in seen_jobs:continue
     seen_jobs.add(key);jobs.append(j);added_jobs+=1
-meta.update({"target":9000,"total":len(base)+len(extra),"added":len(extra),"updated":today.isoformat(),"latam_spanish":sum(1 for x in extra if x.get("latamSpanish")),"latam_spanish_new":new,"latam_sources":counts,"latam_errors":errors})
+meta.pop("target",None)
+meta.update({"total":len(base)+len(extra),"added":len(extra),"updated":today.isoformat(),"latam_spanish":sum(1 for x in extra if x.get("latamSpanish")),"latam_spanish_new":new,"latam_sources":counts,"latam_errors":errors})
 jm["count"]=len(jobs);jm["status"]+="; LATAM español (+"+str(added_jobs)+" anuncios)"
 (P/"catalog-extra.js").write_text("window.CATALOG_EXTRA="+json.dumps(extra,ensure_ascii=False,separators=(",",":"))+";\nwindow.CATALOG_META="+json.dumps(meta,ensure_ascii=False)+";\n",encoding="utf-8")
 (P/"jobs.js").write_text("window.JOBS_META="+json.dumps(jm,ensure_ascii=False)+";\nwindow.JOBS="+json.dumps(jobs,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")

@@ -12,7 +12,9 @@ base=readjs(P/"catalog.js")
 old=json.loads((P/"catalog-extra.js").read_text(encoding="utf-8").splitlines()[0].split("=",1)[1].rstrip(";"))
 seen={norm(x["name"]) for x in base}
 extra={norm(x["name"]):x for x in old if norm(x["name"]) not in seen}
-stats={}; errors=[]
+oldmeta=json.loads((P/"catalog-extra.js").read_text(encoding="utf-8").split("window.CATALOG_META=",1)[1].strip().rstrip(";"))
+stats={}; errors=[]; initial_count=len(extra)
+DAILY_LIMIT=50
 def add(name,location,source,url=None,category="General",date=None,title=None):
     name=str(name or "").strip()
     k=norm(name)
@@ -20,14 +22,14 @@ def add(name,location,source,url=None,category="General",date=None,title=None):
         item=extra[k]; evidence=item.get("evidence",""); title=str(title)[:120]
         if title not in evidence and len(evidence)<600:item["evidence"]=(evidence+" | "+title).strip(" |")
     if not k or k in seen or k in extra or len(name)>180 or name.lower() in ("unknown","none","n/a","confidential","nan","null"):return
-    if len(base)+len(extra)>=8000:return
+    if len(extra)-initial_count>=DAILY_LIMIT:return
     loc=str(location or "")
     region="Worldwide" if re.search(r"worldwide|anywhere|global",loc,re.I) else "Otra región / consultar"
     if region!="Worldwide":
         for reg,pattern in [("Colombia",r"colombia"),("Latinoamérica",r"latam|latin america|south america|latinoam"),("México",r"mexico|méxico"),("Brasil",r"brazil|brasil"),("Argentina",r"argentina"),("Chile",r"chile"),("Perú",r"peru|perú"),("Estados Unidos",r"\busa\b|united states|u\.s\."),("Europa",r"europe|europa"),("Asia Pacific",r"apac|asia pacific")]:
             if re.search(pattern,loc,re.I):region=reg;break
     link=url if isinstance(url,str) and re.match(r"https?://",url) else "https://www.google.com/search?q="+urllib.parse.quote(name+" remote careers jobs")
-    extra[k]={"name":name,"url":link,"region":region,"language":"No especificado","category":category or "General","type":"Empresa / historial remoto","source":source+" · evidencia de empleo remoto; confirmar vigencia", "observed":date or "", "evidence":str(title or "")[:120], "historical":True,"locationText":loc}
+    extra[k]={"name":name,"url":link,"region":region,"language":"No especificado","category":category or "General","type":"Empresa / historial remoto","source":source+" · evidencia de empleo remoto; confirmar vigencia", "observed":date or "", "evidence":str(title or "")[:120], "historical":True,"locationText":loc,"addedOn":datetime.date.today().isoformat()}
     stats[source]=stats.get(source,0)+1
 try:
     raw=get("https://huggingface.co/datasets/Lynceus/jobs/resolve/main/jobs.csv").decode("utf-8-sig")
@@ -69,6 +71,8 @@ try:
         (P/"jobs.js").write_text("window.JOBS_META="+json.dumps(metadata,ensure_ascii=False)+";\nwindow.JOBS="+json.dumps(jobs,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
         print("Total ofertas:",len(jobs))
 except Exception as e:errors.append("Ofertas: "+str(e))
-meta={"target":8000,"total":len(base)+len(extra),"added":len(extra),"updated":datetime.date.today().isoformat(),"new":stats,"errors":errors}
+meta=dict(oldmeta)
+meta.pop("target",None)
+meta.update({"total":len(base)+len(extra),"added":len(extra),"updated":datetime.date.today().isoformat(),"new":stats,"errors":errors})
 (P/"catalog-extra.js").write_text("window.CATALOG_EXTRA="+json.dumps(list(extra.values()),ensure_ascii=False,separators=(",",":"))+";\nwindow.CATALOG_META="+json.dumps(meta,ensure_ascii=False)+";\n",encoding="utf-8")
 print(json.dumps(meta,ensure_ascii=False))
